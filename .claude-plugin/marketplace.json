@@ -1,0 +1,16 @@
+{
+  "name": "claude-cloud-envs",
+  "owner": {
+    "name": "YOUR_NAME"
+  },
+  "metadata": {
+    "description": "Personal marketplace for the cloud-env plugin."
+  },
+  "plugins": [
+    {
+      "name": "cloud-env",
+      "source": "./",
+      "description": "Create and update Claude Code cloud environments from reusable templates."
+    }
+  ]
+}
