@@ -66,10 +66,16 @@ else
   printf '%s\n' "$want" >"$stamp"
 fi
 
-# Report SDK version mismatches without failing the session.
+# Report SDK version mismatches without failing the session. The check calls
+# api.expo.dev, so it fails if that host isn't allowed.
 if [ -d node_modules/expo ]; then
-  if ! npx --no-install expo install --check >&2; then
-    log "expo install --check found mismatched packages (see above); run 'npx expo install --fix' to fix them"
+  if ! check=$(npx --no-install expo install --check 2>&1); then
+    if printf '%s' "$check" | grep -q 'Network Error\|ENOTFOUND\|ECONNREFUSED\|Forbidden'; then
+      log "expo install --check couldn't reach Expo's API (is api.expo.dev allowed?)"
+    else
+      printf '%s\n' "$check" >&2
+      log "expo install --check found mismatched packages (above); run 'npx expo install --fix'"
+    fi
   fi
 fi
 
