@@ -117,4 +117,12 @@ const out = {
   droppedEnv,
 };
 out.unresolved = [...unresolved].sort();
+// Limits the environment tools enforce on the setup script.
+out.warnings = [];
+const scriptLines = out.setupScript.replace(/\n$/, "").split("\n");
+if (scriptLines.length > 100)
+  out.warnings.push(`setup script has ${scriptLines.length} lines; the tools accept at most 100`);
+if (scriptLines.some((l) => Buffer.byteLength(l) > 200))
+  out.warnings.push("setup script has a line over 200 bytes; the tools refuse it");
+if (/\r/.test(out.setupScript)) out.warnings.push("setup script has carriage returns; use Unix newlines");
 console.log(JSON.stringify(out, null, 2));

@@ -17,13 +17,18 @@ if (!a || !b) {
 const cur = JSON.parse(readFileSync(a, "utf8"));
 const want = JSON.parse(readFileSync(b, "utf8"));
 
-const envNames = (text) =>
+// [name, value] pairs from .env text. Values like <your-token> are
+// placeholders: they are reported but never counted as variables to send.
+const envPairs = (text) =>
   text
     .split("\n")
     .map((l) => l.trim())
-    .filter((l) => l && !l.startsWith("#"))
-    .map((l) => l.replace(/^export\s+/, "").split("=")[0].trim())
-    .filter(Boolean);
+    .filter((l) => l && !l.startsWith("#") && l.includes("="))
+    .map((l) => {
+      const [k, ...v] = l.replace(/^export\s+/, "").split("=");
+      return [k.trim(), v.join("=").trim()];
+    });
+const isPlaceholder = (v) => /^<.*>$/.test(v.replace(/^["']|["']$/g, ""));
 
 const lines = [];
 let differs = false;
@@ -54,16 +59,21 @@ note(add.length === 0, "hosts to add", add.join(", ") || "none");
 lines.push(`  info     hosts only on the environment (kept): ${extra.join(", ") || "none"}`);
 
 const haveVars = new Set(cur.environment_variable_names ?? []);
-const wantVars = envNames(want.env);
+const pairs = envPairs(want.env);
+const placeholders = pairs.filter(([, v]) => isPlaceholder(v)).map(([k]) => k);
+const wantVars = pairs.filter(([, v]) => !isPlaceholder(v)).map(([k]) => k);
 const newVars = wantVars.filter((v) => !haveVars.has(v));
 note(newVars.length === 0, "variables to add", newVars.join(", ") || "none");
+lines.push(`  info     placeholders, not sent unless you give a value: ${placeholders.join(", ") || "none"}`);
 lines.push(`  info     variables already set (values not visible, will be overwritten only if you say so): ${wantVars.filter((v) => haveVars.has(v)).join(", ") || "none"}`);
 
 if (typeof cur.setup_script === "string") {
   const same = cur.setup_script.trim() === want.setupScript.trim();
   note(same, "setup script", same ? "identical" : "differs (full text will be replaced)");
+} else if (!exists) {
+  note(false, "setup script", "new");
 } else {
-  note(!exists, "setup script", exists ? "not readable for this environment; can't compare" : "new");
+  lines.push("  info     setup script: not readable for this environment; can't compare");
 }
 
 console.log(lines.join("\n"));
