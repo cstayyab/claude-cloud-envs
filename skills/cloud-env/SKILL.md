@@ -18,11 +18,12 @@ expanded path into each command.
    `template.md` front matter, and ask.
 2. **Read** `template.md` in full: front matter, Variables, manual steps.
 3. **Infer variables**: `node <scripts>/detect-project.mjs "$PWD"`. Ask the
-   user only for required variables it couldn't find. Don't ask for
-   `optional-vars` (the setup script has defaults).
+   user only for variables it couldn't find that have no entry in the
+   front matter's `defaults`.
 4. **Render**: `node <scripts>/render.mjs <template-dir> KEY=VALUE ...`. It
    prints the environment name, network (level, package managers, hosts),
-   env text and setup script. `unresolved` must be empty before you go on.
+   env text and setup script. `unresolved` must be empty before you go on;
+   `defaulted` lists variables that took the template's default.
 5. **Secrets.** Leave secret placeholders (e.g. `EXPO_TOKEN=<...>`) as they
    are unless the user typed the real value in chat. Never write a real
    secret to a file. Before sending a real value to a tool, get a yes and say

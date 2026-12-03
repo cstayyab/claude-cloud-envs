@@ -4,9 +4,13 @@
 //   node render.mjs <template-dir> [KEY=VALUE ...]
 //
 // Prints JSON: { template, name, network: { level, allowPackageManagers,
-// hosts }, env, setupScript, hasSessionStart, unresolved }.
-// `unresolved` lists {{KEY}} placeholders that got no value. Values come only
-// from the command line; nothing is read from the environment.
+// hosts }, env, setupScript, hasSessionStart, unresolved, defaulted,
+// droppedEnv }.
+// `unresolved` lists {{KEY}} placeholders that got no value (ask for these).
+// `defaulted` lists variables filled from the front matter's `defaults`.
+// `droppedEnv` lists env.example variables left out for lack of a value.
+// Values come only from the command line; nothing is read from the
+// environment.
 import { readFileSync, existsSync } from "node:fs";
 import { join, basename, resolve } from "node:path";
 
@@ -51,6 +55,18 @@ if (fm) {
   }
 }
 
+// Front matter "defaults: KEY=VALUE KEY=VALUE" fills optional variables the
+// caller didn't pass.
+const defaulted = [];
+for (const pair of (front.defaults ?? "").split(/\s+/).filter(Boolean)) {
+  const i = pair.indexOf("=");
+  const k = pair.slice(0, i);
+  if (i > 0 && !(k in vars)) {
+    vars[k] = pair.slice(i + 1);
+    defaulted.push(k);
+  }
+}
+
 // network.txt: "level: X", "package-managers: yes|no", then one host per line.
 const network = { level: "custom", allowPackageManagers: true, hosts: [] };
 for (const raw of (read("network.txt") ?? "").split("\n")) {
@@ -63,21 +79,42 @@ for (const raw of (read("network.txt") ?? "").split("\n")) {
   else network.hosts.push(fill(line).toLowerCase());
 }
 
+// env.example: a variable whose value still has an unfilled placeholder is
+// left out (with the comment block right above it) and listed in droppedEnv,
+// instead of blocking the render.
+const droppedEnv = [];
+function renderEnv(text) {
+  const out = [];
+  let comments = [];
+  for (const line of text.split("\n")) {
+    if (/^\s*#/.test(line)) {
+      comments.push(line);
+      continue;
+    }
+    const missing = [...line.matchAll(/\{\{([A-Z0-9_]+)\}\}/g)].filter((m) => !(m[1] in vars));
+    if (line.trim() && missing.length) {
+      droppedEnv.push(line.split("=")[0].trim());
+      comments = [];
+      continue;
+    }
+    out.push(...comments, fill(line));
+    comments = [];
+  }
+  out.push(...comments);
+  return out.join("\n");
+}
+
 const setup = read("setup.sh");
 const out = {
   template: basename(tdir),
   name: fill(front["env-name"] ?? basename(tdir)),
   network,
-  env: fill(read("env.example") ?? ""),
+  env: renderEnv(read("env.example") ?? ""),
   setupScript: setup === null ? "" : fill(setup),
   hasSessionStart: existsSync(join(tdir, "session-start.sh")),
   unresolved: [],
+  defaulted: defaulted.sort(),
+  droppedEnv,
 };
-// setup.sh placeholders are optional (the script has defaults); report the
-// rest so the skill knows what to ask for.
-const optional = new Set(
-  (front["optional-vars"] ?? "").split(/[,\s]+/).filter(Boolean),
-);
-out.unresolved = [...unresolved].filter((k) => !optional.has(k)).sort();
-out.defaulted = [...unresolved].filter((k) => optional.has(k)).sort();
+out.unresolved = [...unresolved].sort();
 console.log(JSON.stringify(out, null, 2));

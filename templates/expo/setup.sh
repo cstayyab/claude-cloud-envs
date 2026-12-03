@@ -8,8 +8,9 @@
 # dependencies are installed by the repo's SessionStart hook (session-start.sh).
 #
 # It does NOT read environment-panel variables: they are not available while
-# the setup script runs. The {{...}} values below are filled in by the skill
-# when it renders the template; anything left unfilled falls back to a default.
+# the setup script runs. The values below are filled in by the skill when it
+# renders the template (defaults are in template.md). If a placeholder is left
+# unfilled, the script falls back to the same default.
 set -euo pipefail
 
 PACKAGE_MANAGER="{{PACKAGE_MANAGER}}" # npm | yarn | pnpm | bun | auto
