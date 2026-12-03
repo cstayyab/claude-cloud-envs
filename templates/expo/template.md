@@ -2,7 +2,7 @@
 name: expo
 description: Expo / React Native app with EAS (build, update, submit) from a cloud session
 env-name: {{APP_SLUG}}
-optional-vars: PACKAGE_MANAGER NODE_MIN_MAJOR INSTALL_GH
+defaults: PACKAGE_MANAGER=auto NODE_MIN_MAJOR=20 INSTALL_GH=no
 ---
 
 # Expo template
@@ -15,10 +15,10 @@ checks and start EAS jobs on Expo's servers. It can't run the app.
 | Variable | Used in | How the skill fills it |
 |---|---|---|
 | `APP_SLUG` | environment name | `expo.slug` in app.json / app config, else package.json `name` |
-| `EAS_PROJECT_ID` | env.example | `expo.extra.eas.projectId`; if missing, leave the line out and say `eas init` links the project |
-| `PACKAGE_MANAGER` | setup.sh | lockfile: bun.lock(b) → bun, pnpm-lock.yaml → pnpm, yarn.lock → yarn, package-lock.json → npm. Optional: setup.sh detects it if unset |
-| `NODE_MIN_MAJOR` | setup.sh | package.json `engines.node`; optional, default 20 |
-| `INSTALL_GH` | setup.sh | ask only if the user mentions GitHub CLI; optional, default `no` (the cloud image already has gh) |
+| `EAS_PROJECT_ID` | env.example | `expo.extra.eas.projectId`; if missing, the renderer drops that line (`droppedEnv`): tell the user `eas init` links the project |
+| `PACKAGE_MANAGER` | setup.sh | lockfile: bun.lock(b) → bun, pnpm-lock.yaml → pnpm, yarn.lock → yarn, package-lock.json → npm. default `auto`: setup.sh detects it from the checkouts |
+| `NODE_MIN_MAJOR` | setup.sh | package.json `engines.node`; default 20 (front matter `defaults`) |
+| `INSTALL_GH` | setup.sh | ask only if the user mentions GitHub CLI; default `no` (the cloud image already has gh) |
 
 Run `scripts/detect-project.mjs` in the project to get these. Ask the user
 only for what it can't find. `EXPO_TOKEN` is a secret: leave the placeholder
