@@ -1,0 +1,11 @@
+{
+  "name": "cloud-env",
+  "version": "0.1.0",
+  "description": "Create and update Claude Code cloud environments (claude.ai/code) from reusable templates, or print the fields to paste.",
+  "author": {
+    "name": "YOUR_NAME",
+    "email": "YOUR_EMAIL"
+  },
+  "repository": "https://github.com/cstayyab/claude-cloud-envs",
+  "keywords": ["cloud", "environment", "claude-code-on-the-web", "expo", "templates"]
+}
