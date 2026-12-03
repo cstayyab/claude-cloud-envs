@@ -33,5 +33,7 @@ Also on create: `scope` (use `personal` unless asked), `reason`,
 - Values in `env.example` that are still placeholders (`<...>`): don't send
   them to the tool. Leave the variable out, or send it only if the user
   wants the placeholder there.
+- Setup script: at most 100 lines of at most 200 bytes, Unix newlines.
+  `render.mjs` puts a note in `warnings` when a template breaks this.
 - The setup script runs before environment variables are set, so it can't
   read them. Templates must not depend on them.
