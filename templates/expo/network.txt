@@ -1,0 +1,25 @@
+# Network access for the Expo template.
+#
+# level: none | limited | full   (the dialog's "Network access" levels)
+# package-managers: yes | no     (the "Allow package managers" box: npm,
+#                                 yarn, GitHub, googleapis.com, ... are on it)
+# Every other non-comment line is one allowed domain ("*.example.com" matches
+# subdomains). Sources: hosts hardcoded in eas-cli 27.11 (build/api.js) and
+# @expo/cli (src/api/endpoint.js), and Expo's docs source on GitHub.
+level: limited
+package-managers: yes
+
+# EAS API: eas build / update / submit / env / init all call this (GraphQL + REST).
+api.expo.dev
+# expo.dev website: login, build and update pages, links eas-cli prints.
+expo.dev
+# EAS Update manifest host (https://u.expo.dev/<projectId>), written into app config.
+u.expo.dev
+# Legacy API host; older Expo CLI versions read package versions from
+# https://exp.host/--/api/v2/versions for `expo install --check`.
+exp.host
+# Unverified: eas build/update upload the project and assets to a presigned
+# URL that api.expo.dev returns. It is observed to be Google Cloud Storage;
+# Expo's docs don't name it. googleapis.com is on the package-manager list
+# already, so this line only matters with package-managers: no.
+storage.googleapis.com
