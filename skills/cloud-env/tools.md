@@ -35,6 +35,12 @@ Say which values are placeholders and will be left out. Then call
 The approval card is the confirmation; don't also ask in chat right before
 it.
 
+The server sets the new environment's description to "Created by Claude:
+<reason>". If the user doesn't want that, and the session moved onto the
+environment (`switch_session: "network_only"`), call `update_environment`
+with `new_description` (e.g. the template's description) to replace it.
+Otherwise tell them to edit it in the dialog.
+
 ## 3. Update (exists)
 
 Show the compare output as the diff. Hosts on the environment but not in the

@@ -147,6 +147,9 @@ paste mode there.
 
 Every create, update and switch shows you an approval card, in every
 permission mode. **There is no tool to delete or archive an environment.**
+`create_environment` sets the description to "Created by Claude: <reason>".
+`update_environment(new_description=...)` can replace it once the session is
+on that environment. I did that for both test environments.
 
 ### What I ran
 
