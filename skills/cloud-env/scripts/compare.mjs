@@ -3,7 +3,8 @@
 //
 //   node compare.mjs <current.json> <desired.json>
 //
-// current.json: the get_environment result (or {} when it doesn't exist).
+// current.json: the get_environment result as returned (or {} when the
+// environment doesn't exist yet).
 // desired.json: the render.mjs output.
 // Prints a readable diff and exits 0 when they match, 1 when they differ.
 // Variable values are never compared: get_environment returns names only.
@@ -67,9 +68,27 @@ note(newVars.length === 0, "variables to add", newVars.join(", ") || "none");
 lines.push(`  info     placeholders, not sent unless you give a value: ${placeholders.join(", ") || "none"}`);
 lines.push(`  info     variables already set (values not visible, will be overwritten only if you say so): ${wantVars.filter((v) => haveVars.has(v)).join(", ") || "none"}`);
 
+// Line diff (LCS); scripts are at most 100 lines, so this stays cheap.
+function lineDiff(a, b) {
+  const n = a.length, m = b.length;
+  const t = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  const out = [];
+  let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i] === b[j]) (i++, j++);
+    else if (i < n && (j === m || t[i + 1][j] >= t[i][j + 1])) out.push(`           - ${a[i++]}`);
+    else out.push(`           + ${b[j++]}`);
+  }
+  return out;
+}
+
 if (typeof cur.setup_script === "string") {
   const same = cur.setup_script.trim() === want.setupScript.trim();
-  note(same, "setup script", same ? "identical" : "differs (full text will be replaced)");
+  note(same, "setup script", same ? "identical" : "differs (full text will be replaced):");
+  if (!same) lines.push(...lineDiff(cur.setup_script.trim().split("\n"), want.setupScript.trim().split("\n")));
 } else if (!exists) {
   note(false, "setup script", "new");
 } else {
